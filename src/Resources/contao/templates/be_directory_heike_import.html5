@@ -1,0 +1,25 @@
+<?php $escape = static fn($value) => \Contao\StringUtil::specialchars((string) $value); ?>
+<?php $this->insert('be_directory_styles'); ?>
+<div class="tl_formbody_edit table-management">
+<p class="tm-intro">Die Daten aus tl_heike_preisliste werden in eine neue Tabelle kopiert. Bitte vorher eine vollständige Datenbanksicherung erstellen. Die Quelle bleibt unverändert; die bisherige Preisausgabe wird hier nicht umgestellt.</p>
+<?php if ($this->error): ?><p class="tl_error"><?= $escape($this->error) ?></p><?php endif; ?>
+<?php if ($this->message): ?><p class="tl_info"><?= $escape($this->message) ?></p><?php endif; ?>
+<section class="tm-section"><h2>1. Vorschau erstellen</h2>
+<form method="post">
+<input type="hidden" name="FORM_SUBMIT" value="directory_heike_import">
+<input type="hidden" name="REQUEST_TOKEN" value="<?= $escape($this->token) ?>">
+<p><label for="heike_target">Name der neuen Tabelle</label><br><input class="tl_text" id="heike_target" name="title" value="<?= $escape($this->targetTitle) ?>" maxlength="255" required></p>
+<p><button class="tl_submit" name="action" value="preview">Vorschau prüfen</button></p>
+<?php if ($this->preview): ?>
+<h2>2. Übernahme prüfen und bestätigen</h2>
+<p><?= (int) $this->preview['count'] ?> Datensätze, <?= count($this->preview['columns']) ?> Spalten. Alle Quellspalten werden übernommen. Die binäre Datei-UUID import_source wird verlustfrei als Base64 gespeichert.</p>
+<p>Feldschlüssel: <?= $escape(implode(', ', array_column($this->preview['columns'], 'key'))) ?></p>
+<table class="tl_listing"><thead><tr><th>Quell-ID</th><th>Artikel</th><th>Stückpreis 2,5</th><th>Paarpreis 2,5</th></tr></thead><tbody>
+<?php foreach (array_slice($this->preview['rows'], 0, 10) as $row): ?><tr><td><?= $escape($row['id']) ?></td><td><?= $escape($row['Artikel']) ?></td><td><?= $escape($row['PreisStueck2_5']) ?></td><td><?= $escape($row['PreisPaar2_5']) ?></td></tr><?php endforeach; ?>
+</tbody></table>
+<p>Die ersten zehn Datensätze werden angezeigt. Neue Einträge bleiben unveröffentlicht. Bestehende Tabellen werden nicht überschrieben. Eine bereits übernommene Preisliste wird nicht erneut kopiert.</p>
+<p><label><input type="checkbox" name="confirmed" value="1"> Ich habe eine Sicherung erstellt und die Vorschau geprüft.</label></p>
+<p><button class="tl_submit" name="action" value="execute">Jetzt übernehmen</button></p>
+<?php endif; ?>
+</form></section><p><a href="contao?do=directories">Zur Tabellenübersicht</a></p>
+</div>

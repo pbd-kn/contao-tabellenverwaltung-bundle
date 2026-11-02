@@ -168,3 +168,17 @@ Die CSV-Tests prüfen Neuanlage, Vorschau ohne Schreibzugriff, Aktualisierung oh
 ## Mehrere Einträge veröffentlichen
 
 In der Eintragsliste einer Tabelle **Mehrere bearbeiten** öffnen, die gewünschten Einträge oder **Alle auswählen** markieren und **Überschreiben** anklicken. Anschließend nur das Feld **Veröffentlicht** auswählen, mit **Weiter** bestätigen, das Häkchen **Veröffentlicht** setzen und speichern. Der Wert wird gemeinsam für alle ausgewählten Einträge gesetzt. Zum gemeinsamen Zurücknehmen der Veröffentlichung das Häkchen entfernen. Mit **Bearbeiten** lassen sich die ausgewählten Einträge stattdessen einzeln auf einer gemeinsamen Formularseite ändern. Die Änderungen nutzen Contaos reguläre Datensatzversionierung.
+
+## Besslich-/Heike-Preisliste übernehmen
+
+Unter **Tabellenverwaltung → Besslich-Preisliste übernehmen** können Administratoren die bestehende SQL-Tabelle `tl_heike_preisliste` kopieren. Dies ist ein eigener Import, kein EFG-Import. Zuerst eine vollständige Datenbanksicherung erstellen und die Datenbank des Bundles installieren.
+
+1. Einen neuen Tabellennamen eingeben und **Vorschau prüfen** wählen. Die Vorschau nennt Anzahl und Feldschlüssel und zeigt die ersten zehn Artikel.
+2. Sicherung und Vorschau bestätigen und **Jetzt übernehmen** wählen.
+3. Unter **Tabellen** die kopierten Einträge prüfen. Sie bleiben zunächst unveröffentlicht.
+
+Alle vorhandenen Quellspalten werden kopiert, einschließlich sechs Preisfeldern, Beschreibung, `listTpl`, Sortierung und technischen Werten. Preise werden nicht in Zahlen umgerechnet: leere Werte, NULL und Dezimaldarstellungen bleiben gespeichert. Die ursprüngliche ID steht sowohl in `legacyId` als auch im Feld `HeikeQuellId`; das ursprüngliche Feld `id` bleibt zusätzlich erhalten. Binäre Datei-UUIDs aus `import_source` werden reversibel in `import_source_base64` gespeichert (`base64_decode` liefert den Originalwert). Zusätzliche Quellspalten mit gültigen Feldschlüsseln werden ebenfalls berücksichtigt.
+
+Die Übernahme läuft in einer Transaktion und kontrolliert gespeicherte Feldwerte und Datensatzanzahl. Seit der Vorschau geänderte Quelldaten verlangen eine neue Vorschau. Ein belegter Zielname oder eine vorhandene Tabelle mit dem Herkunftsfeld `HeikeQuellId` verhindert erneute Übernahmen, auch nach einer Umbenennung. Dieses Herkunftsfeld deshalb nicht entfernen oder für andere Tabellen verwenden. Während der Übernahme die alte Preisliste nicht bearbeiten.
+
+Die Quelle wird weder geändert noch gelöscht. Bestehende Schmuckartikel, Insert-Tags, Templates und Preisabfragen im Besslichschmuck-Bundle werden durch diesen Import nicht umgestellt. Die Website verwendet weiterhin die alte Preisliste, bis die Integration separat angepasst und geprüft wurde. Alte Tabellen bei Contao-Datenbankupdates weiterhin behalten.
