@@ -27,6 +27,25 @@ check($tags->replace('tabelle::17::missing')==='','Unknown field failed');
 check($tags->replace('direntry::1')==='','Malformed tag accepted');
 check($tags->replace('other::1::x')===false,'Foreign tag intercepted');
 check($tags->replace("direntry::1::' OR 1=1 --")==='','SQL injection accepted');
+
+echo "Insert-tag checks passed: names, IDs, entities, directory isolation, unpublished state, escaping, invalid tags, duplicate names and SQL parameters.\n";
+
+// Direct field lookup and JSON use the same unambiguous published entry.
+check($tags->replace('tabelle::Mitgliedsbetriebe::Müller &amp; Söhne::FIRMA')==='Müller &amp; Söhne','Direct name field failed');
+check($tags->replace('tabelle::1::Müller & Söhne::_id')==='17','Direct numeric directory failed');
+check($tags->replace('tabelle::Andere::Müller & Söhne::_title')==='Müller &amp; Söhne','Other directory title failed');
+check($tags->replace('tabelle::1::Geheim::*')==='','Unpublished JSON exposed');
+check($tags->replace('tabelle::1::missing::*')==='','Unknown JSON entry accepted');
+check($tags->replace('tabelle::1::Müller & Söhne::missing')==='','Unknown direct field accepted');
+check($tags->replace("tabelle::1::' OR 1=1 --::*")==='','Direct SQL injection accepted');
+check($tags->replace('tabelle::1::::FIRMA')==='','Empty name accepted');
+check($tags->replace('tabelle::1::Müller & Söhne::FIRMA::extra')==='','Extra parts accepted');
+$json=$tags->replace('tabelle::17::*');
+$values=json_decode($json,true,512,JSON_THROW_ON_ERROR);
+check($values===['FIRMA'=>'Müller & Söhne','ORT'=>'<script>alert(1)</script>','_id'=>17,'_title'=>'Müller & Söhne'],'JSON fields or metadata changed');
+check(!str_contains($json,'<script>'),'JSON contains executable HTML');
+check(json_decode($tags->replace('tabelle::Andere::Müller & Söhne::*'),true,512,JSON_THROW_ON_ERROR)===['_id'=>18,'_title'=>'Müller & Söhne'],'Empty fields JSON failed');
 $db->insert('tl_directory_entry',['id'=>20,'pid'=>1,'title'=>'Müller & Söhne','published'=>'1','data'=>serialize([])]);
 check($tags->replace('direntry::1::Müller & Söhne')==='','Ambiguous name selected arbitrarily');
-echo "Insert-tag checks passed: names, IDs, entities, directory isolation, unpublished state, escaping, invalid tags, duplicate names and SQL parameters.\n";
+check($tags->replace('tabelle::1::Müller & Söhne::*')==='','Ambiguous JSON accepted');
+echo "Direct field and JSON checks passed.\n";

@@ -182,3 +182,26 @@ Alle vorhandenen Quellspalten werden kopiert, einschließlich sechs Preisfeldern
 Die Übernahme läuft in einer Transaktion und kontrolliert gespeicherte Feldwerte und Datensatzanzahl. Seit der Vorschau geänderte Quelldaten verlangen eine neue Vorschau. Ein belegter Zielname oder eine vorhandene Tabelle mit dem Herkunftsfeld `HeikeQuellId` verhindert erneute Übernahmen, auch nach einer Umbenennung. Dieses Herkunftsfeld deshalb nicht entfernen oder für andere Tabellen verwenden. Während der Übernahme die alte Preisliste nicht bearbeiten.
 
 Die Quelle wird weder geändert noch gelöscht. Bestehende Schmuckartikel, Insert-Tags, Templates und Preisabfragen im Besslichschmuck-Bundle werden durch diesen Import nicht umgestellt. Die Website verwendet weiterhin die alte Preisliste, bis die Integration separat angepasst und geprüft wurde. Alte Tabellen bei Contao-Datenbankupdates weiterhin behalten.
+
+### Feldwerte direkt über Tabellenname und Eintragsbezeichnung
+
+Ohne vorheriges Nachschlagen einer ID:
+
+```text
+{{tabelle::Lieferanten::Goldhandel Müller::TELEFON}}
+{{tabelle::Lieferanten::Goldhandel Müller::_title}}
+{{tabelle::Lieferanten::Goldhandel Müller::_id}}
+```
+
+Der erste Parameter bezeichnet die Tabelle (Name oder numerische Tabellen-ID), der zweite die Bezeichnung des Eintrags im Backend, der dritte den exakten Feldschlüssel. Eine Verschachtelung mit `direntry` ist nicht nötig. Die bisherigen Aufrufe `{{tabelle::17::TELEFON}}` bleiben gültig.
+
+Alle Feldwerte eines Eintrags als JSON-Objekt ausgeben:
+
+```text
+{{tabelle::Lieferanten::Goldhandel Müller::*}}
+{{tabelle::17::*}}
+```
+
+Das JSON enthält sämtliche gespeicherten Feldwerte als Zeichenfolgen und zusätzlich `_id` (interne Eintrags-ID als Zahl) sowie `_title` (Bezeichnung). Reservierte Metadaten haben Vorrang vor gleichnamigen Feldern. Unicode bleibt lesbar; HTML-sensitive Zeichen in Werten werden als JSON-Unicode-Escapes ausgegeben. Die Ausgabe ist gültiges JSON, kein HTML-escaped JSON-Text. Für den Einbau in HTML-Attribute muss der aufrufende Code zusätzlich das passende Attribut-Escaping verwenden.
+
+Nur veröffentlichte Einträge werden ausgegeben. Bei fehlenden oder mehrdeutigen Namen bleibt die Ausgabe leer, auch bei `*`. Namen mit `::` können nicht über diese Syntax adressiert werden. Die Bezeichnung ist die Eintragsbezeichnung und muss keinem bestimmten Datenfeld entsprechen.
