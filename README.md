@@ -4,7 +4,7 @@ Eigenständige Tabellen und Verzeichnisse für Contao. Keine EFG-Abhängigkeit f
 
 ## Backend-Menü
 
-Die eigene Menügruppe **Tabellenverwaltung** bündelt **Tabellen**, **EFG-Daten übernehmen** und **CSV importieren / exportieren**. Die Importseiten führen mit getrennten Abschnitten durch Auswahl, Zuordnung, Vorschau und Bestätigung.
+Unter **Tabellenverwaltung → Tabellen** lassen sich Tabellen, Spalten und Einträge verwalten.
 
 Beim Bearbeiten eines Eintrags nutzen die Feldwerte die verfügbare Breite. Lange Werte werden in mehrzeiligen Textfeldern umgebrochen; die Höhe passt sich beim Tippen an und lässt sich am unteren Rand manuell vergrößern. Schlüssel und Zeilenaktionen bleiben erhalten. Das gespeicherte Datenformat bleibt unverändert; es ist keine Datenbankmigration erforderlich.
 
@@ -42,7 +42,6 @@ Einzelne Feldwerte lassen sich über die bekannte Eintrags-ID ausgeben:
 - Frei konfigurierbare Anzeige-, Such-, Sortier- und Detailfelder im Inhaltselement **Verzeichnistabelle**.
 - Suche mit Feldauswahl, lokale Rasterbild-Logos sowie Website-, E-Mail- und Telefonlinks.
 - Aufklappbare Details; HTML-Escaping der Textwerte.
-- Optionaler EFG-Import mit Vorschau, Transaktion, Duplikatschutz und Bezeichnungsreparatur.
 
 ## Voraussetzungen
 
@@ -95,30 +94,6 @@ In einem Artikel das Inhaltselement **Verzeichnistabelle** hinzufügen. Die Ausg
 
 Die Suche bezieht sich auf das ausgewählte Feld. `INTERNET`/`INTERNET1`, `EMAIL`/`EMAIL1`, `TELEFON` und `MOBIL` werden passend verlinkt. `LOGO` akzeptiert einen vorhandenen Rasterbildpfad unter `files/`; andere Werte erscheinen als Klartext.
 
-## Optionaler EFG-Import
-
-Der Import benötigt die EFG-Quelltabellen, aber keine EFG-Klassen. Den tatsächlichen Formularnamen ermitteln:
-
-```sql
-SELECT form, COUNT(*) FROM tl_formdata GROUP BY form;
-```
-
-```sh
-php vendor/bin/contao-console directory:import-efg "Mitgliedsbetriebe" "Mitgliedsbetriebe"
-php vendor/bin/contao-console directory:import-efg "Mitgliedsbetriebe" "Mitgliedsbetriebe" --execute
-```
-
-Ohne `--execute` nur Vorschau. Die Quelle bleibt unverändert, Einträge werden unveröffentlicht kopiert und behalten die EFG-ID als `legacyId`. Bezeichnungen werden aus Firma, Bezeichnung oder Vor-/Nachname gebildet. Bei fehlenden Namen wird die Quell-ID verwendet. Ungültige/doppelte Feldschlüssel führen zum Abbruch; ein bestehender Verzeichnisname verhindert versehentlichen Doppelimport.
-
-Bezeichnungen aus älteren Importversionen reparieren:
-
-```sh
-php vendor/bin/contao-console directory:import-efg "Mitgliedsbetriebe" "Mitgliedsbetriebe" --repair-titles
-php vendor/bin/contao-console directory:import-efg "Mitgliedsbetriebe" "Mitgliedsbetriebe" --repair-titles --execute
-```
-
-Werte und Ausgabe vor Umstellung prüfen. EFG-Templates, Frontend-Bearbeitung, Module und Insert-Tags werden nicht automatisch ersetzt. EFG erst entfernen, wenn alle übrigen Einbindungen umgestellt sind.
-
 ## Tests
 
 ```sh
@@ -126,7 +101,7 @@ composer install --no-plugins --no-scripts
 composer test
 ```
 
-SQLite im Arbeitsspeicher prüft Import, Vorschau, UTF-8, Duplikatschutz und Reparatur sowie die Erhaltung manueller Bezeichnungen und Feldwerte. Weitere Tests prüfen sichere Link-/Bild-/Textformatierung. Keine Website-Daten oder Zugangsdaten sind im Repository enthalten.
+Die Tests prüfen die Übernahme der bestehenden Heike-Preisliste mit SQLite im Arbeitsspeicher, das CSV-Einlesen, Insert-Tags und die sichere Formatierung von Links, Bildern und Text. Keine Website-Daten oder Zugangsdaten sind im Repository enthalten.
 
 ## Grenzen
 
@@ -139,31 +114,6 @@ LGPL-3.0-or-later, siehe [LICENSE](LICENSE).
 ## Partnerkarten und Details
 
 Bei Inhaltselementen und Modulen lässt sich die Darstellung Tabelle, Partnerkarten oder Details auswählen. Partnerkarten verwenden die Klasse partnerartikel für bestehende Rotationsskripte und zeigen die Ansprechpartner aus den Verzeichnisdaten. Bei Details werden nur veröffentlichte Einträge des gewählten Verzeichnisses angezeigt. Ohne ausgewählte Eintrags-ID erscheint die vollständige Detailübersicht.
-
-## EFG-Import im Backend
-
-Backend-Administratoren können unter **Tabellenverwaltung → EFG-Daten übernehmen** ein Quellverzeichnis wählen, eine Vorschau prüfen und die bestätigte Übernahme starten. Quelldaten bleiben erhalten; importierte Einträge sind unveröffentlicht. Bestehende Zielnamen verhindern Doppelimporte. EFG kann unabhängig davon weiterhin für Kontaktformular-Mails installiert bleiben.
-
-## CSV-Import und CSV-Export im Backend
-
-Unter **Tabellenverwaltung → CSV importieren / exportieren** können Administratoren ein vorhandenes Verzeichnis auswählen und dessen Einträge als CSV herunterladen oder gesammelt einlesen. Das Verzeichnis und seine Spalten zuerst unter **Tabellenverwaltung → Tabellen** anlegen. Auch ein leeres Verzeichnis lässt sich als Vorlage exportieren. Dafür sind weder SSH noch FTP oder Datenbankänderungen erforderlich.
-
-1. Verzeichnis auswählen und **Auswählen** anklicken.
-2. Mit **CSV herunterladen** alle Einträge einschließlich unveröffentlichter Einträge exportieren.
-3. Die Datei beispielsweise in Excel über **Daten → Aus Text/CSV** öffnen. PLZ, Telefonnummern und IDs als Text behandeln, damit führende Nullen erhalten bleiben. Wieder als CSV UTF-8 speichern.
-4. Zum Einlesen die Datei auswählen und **Datei laden und Spalten zuordnen** anklicken.
-5. Die CSV-Überschriften den Verzeichnisfeldern zuordnen. Passende Feldschlüssel oder Beschriftungen werden automatisch vorgeschlagen.
-6. **Vorschau erstellen** anklicken. Sie nennt die Anzahl neuer und zu aktualisierender Einträge und zeigt die ersten zehn Datensätze.
-7. Die Vorschau bestätigen und **Jetzt importieren** anklicken. Erst jetzt wird gespeichert.
-
-Die Exportdatei enthält `_id` (Eintrags-ID), `_title` (Bezeichnung), `_csv_format` (technische Formatkennung) und die Feldschlüssel als Überschriften. `_id` und `_title` sind optional beim Einlesen. Für neue Einträge `_id` leer lassen; eine bestehende ID muss zum ausgewählten Verzeichnis gehören. Ohne ID entstehen immer neue Einträge, auch beim erneuten Einlesen derselben Datei. Beim Übertragen in ein anderes Verzeichnis die IDs leeren. `_csv_format` bei unveränderten Exportdateien beibehalten; die Kennung ermöglicht die Rückwandlung des Excel-Formelschutzes.
-
-Neue Einträge sind unveröffentlicht. Bei Aktualisierungen bleiben Veröffentlichungsstatus, Sortierung und EFG-Herkunfts-ID erhalten. Nicht zugeordnete Felder behalten ihre bisherigen Werte; leere zugeordnete Zellen leeren den jeweiligen Wert. Bei fehlender Bezeichnung wird für neue Einträge Firma bzw. Vor-/Nachname verwendet. Es werden keine Einträge gelöscht. Ein Import ist eine gemeinsame Datenbanktransaktion; ungültige IDs oder zwischenzeitlich veränderte Einträge führen zum Abbruch ohne Teilimport. Direkte CSV-Änderungen erzeugen keine Contao-Versionen; vor größeren Änderungen eine Datenbanksicherung erstellen.
-
-Import: maximal 5 MB und 10.000 Datensätze, zusätzlich gilt das PHP-Uploadlimit. Kopfzeile erforderlich; Semikolon, Komma und Tabulator (automatisch oder auswählbar), UTF-8 mit/ohne BOM sowie Windows-1252 werden unterstützt. Mehrzeilige und durch Anführungszeichen geschützte Werte bleiben erhalten. Export: UTF-8 mit BOM und Semikolon. Potenzielle Excel-Formeln werden mit einem Apostroph entschärft und beim Rückimport einer Datei mit Formatkennung wiederhergestellt. Behalte die Kennung nur bei, wenn die Datei auf diesem Export beruht. Dateien enthalten auch nicht veröffentlichte Daten und sind entsprechend vertraulich zu behandeln.
-
-Die CSV-Tests prüfen Neuanlage, Vorschau ohne Schreibzugriff, Aktualisierung ohne Duplikate, Teilaktualisierungen, Status-Erhaltung, Kodierung, Trennzeichen, Zeilenumbrüche, Formelschutz mit Rückimport, ungültige/fremde/doppelte IDs, veraltete Vorschauen und vollständiges Zurückrollen bei Fehlern.
-
 
 ## Mehrere Einträge veröffentlichen
 
